@@ -1,10 +1,20 @@
+'use client'
+
 import { LogoIcon } from '@/components/logo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import Link from 'next/link'
+import { useAuth } from '@/hooks/use-auth'
 
 export default function LoginPage() {
+    const { signInForm, handleSignIn, isLoading } = useAuth()
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+    } = signInForm
+
     return (
         <section className="flex min-h-screen bg-zinc-50 px-4 py-16 md:py-32 dark:bg-transparent">
             <form
