@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This **S2D (Sketch to Design)** AI SaaS project featured in a hackathon.
 
-## Getting Started
+-----
 
-First, run the development server:
+# 🎨 S2D - AI Sketch-to-Design SaaS
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**S2D** is a cutting-edge AI-powered SaaS application designed specifically for designers and normal people. Unlike tools that aim to replace experts, S2D empowers them by converting hand-drawn wireframes and sketches into high-fidelity, professional UI designs in seconds.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🚀 Overview
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+S2D (Sketch to Design) provides a collaborative canvas where designers can sketch ideas, build mood boards, and leverage AI to generate standardized style guides and full-blown UI designs based on their creative input.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Key Features
 
-## Learn More
+* **Real-time Canvas:** A Figma-like editing experience with pen tools, shapes, text, and zooming capabilities.
+* **AI Style Guide Generator:** Automatically generates custom color palettes and typography sets by analyzing images in your mood board.
+* **Sketch-to-UI Conversion:** Draw wireframes within frames and use AI to transform those rough sketches into polished designs.
+* **Optimistic UI:** Powered by Convex for "blazing fast" interactions and real-time database synchronization.
+* **Mood Boards:** A dedicated space to drop inspiration images that influence the AI's design output.
+* **Authentication:** Secure Google Authentication for seamless user onboarding.
 
-To learn more about Next.js, take a look at the following resources:
+-----
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🛠️ Tech Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Category | Technology                                                          |
+| :--- |:--------------------------------------------------------------------|
+| **Framework** | Next.js (React)                                                     |
+| **Database/Backend** | [Convex](https://www.convex.dev/) (Real-time features)              |
+| **Authentication** | [Convex Auth](https://labs.convex.dev/auth/setup) / [Google Auth](https://labs.convex.dev/auth/config/oauth/google) |
+| **Styling** | Tailwind CSS & Shadcn UI                                            |
+| **State Management** | Redux Toolkit                                                       |
+| **AI Integration** | Custom AI models for image-to-design processing                     |
+| **Deployment** | Sevalla / Vercel (CI/CD Pipeline)                                   |
 
-## Deploy on Vercel
+-----
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📦 Installation & Setup
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Prerequisites
+
+- Node.js installed
+- Pnpm
+- A Convex account
+- Google develop account API keys for authentication
+
+### Steps
+
+1.  **Clone the repository**
+
+    ```bash
+    git clone https://github.com/habibullah-m/s2d S2D
+    cd S2D
+    ```
+
+2.  **Install dependencies** 
+
+    ```bash
+    pnpm install
+    # or
+    npm install
+    ```
+
+3.  **Environment Configuration**
+    Create a `.env.local` file and add your credentials for Convex, Google ID, Google Secret, and any AI provider used or just copy `.env.example`.
+
+4.  **Initialize Convex** 
+
+    ```bash
+    pnpx convex dev
+    ```
+
+5.  **Run the development server**
+
+    ```bash
+    pnpm run dev
+    ```
+
+-----
+
+## 🏗️ Project Structure
+
+* `/convex`: Contains database schemas and server-side functions.
+* `/components/ui`: Reusable UI components (Buttons, Avatars, etc.).
+* `/store`: Redux Toolkit logic for managing global application state.
+* `/provider.tsx`: Client-side providers for Convex and Auth integration.
+
+-----
+
+## 🌐 Deployment
+
+The project is built with a production-ready **CI/CD pipeline**. It is recommended to deploy using **Sevalla** or similar platforms that support environment variable management for different branches (e.g., staging vs. production).
+
+-----
+
+*Project inspired by the*
