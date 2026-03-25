@@ -6,7 +6,8 @@ const Page = async () => {
     // Create a loading page for the dashboard page
     const { entitlement, profileName } = await SubscriptionEntitlementQuery()
     if (!entitlement._valueJSON) {
-        redirect(`/billing/${combinedSlug(profileName!)}`)
+        // redirect(`/billing/${combinedSlug(profileName!)}`)
+        redirect(`/dashboard/${combinedSlug(profileName!)}`)
     }
     redirect(`/dashboard/${combinedSlug(profileName!)}`)
 }

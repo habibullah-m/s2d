@@ -3,7 +3,8 @@ export const isBypassRoutes = [
     '/api/inngest(.*)',
     '/api/auth(.*)',
     '/convex(.*)',
+    '/',
 ]
 
-export const isPublicRoutes = ['/auth(.*)', '/']
+export const isPublicRoutes = ['/auth(.*)']
 export const isProtectedRoutes = ['/dashboard(.*)']
