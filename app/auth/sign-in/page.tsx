@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import Link from 'next/link'
 import { useAuth } from '@/hooks/use-auth'
 import { Loader2 } from 'lucide-react'
-import Google from '@/components/oauth/google'
+import Google from '@/components/buttons/oauth/google'
 
 export default function SignInPage() {
     const { signInForm, handleSignIn, isLoading } = useAuth()

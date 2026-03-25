@@ -1,4 +1,4 @@
-import { query } from './_generated/server'
+import { mutation, query } from './_generated/server'
 import { v } from 'convex/values'
 import { getAuthUserId } from '@convex-dev/auth/server'
 
@@ -18,3 +18,69 @@ export const getProject = query({
         return project
     },
 })
+
+export const createProject = mutation({
+    args: {
+        userId: v.id('users'),
+        name: v.optional(v.string()),
+        sketchesData: v.any(), // JSON Structure from redux shapes state
+        thumbnail: v.optional(v.string()),
+    },
+    handler: async (ctx, { userId, name, sketchesData, thumbnail }) => {
+        console.log('[Convex] Creating project for user:', userId)
+
+        const projectNumber = await getNextProjectNumber(ctx, userId)
+        const projectName = name || `Project ${projectNumber}`
+
+        const projectId = await ctx.db.insert('projects', {
+            userId,
+            name: projectName,
+            sketchesData,
+            thumbnail,
+            projectNumber,
+            lastModified: Date.now(),
+            createdAt: Date.now(),
+            isPublic: false,
+        })
+
+        console.log('[Convex] Project created:', {
+            projectId,
+            name: projectName,
+            projectNumber,
+        })
+
+        return {
+            projectId,
+            name: projectName,
+            projectNumber,
+        }
+    },
+})
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function getNextProjectNumber(ctx: any, userId: string): Promise<number> {
+    // Get or create project counter for a user
+    const counter = await ctx.db
+        .query('project_counters')
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        .withIndex('by_userId', (q: any) => q.eq('userId', userId))
+        .first()
+
+    if (!counter) {
+        // Create new counter starting at 1
+        await ctx.db.insert('project_counters', {
+            userId,
+            nextProjectNumber: 2, // Next will be 2
+        })
+        return 1
+    }
+
+    const projectNumber = counter.nextProjectNumber
+
+    // Increment counter for next time
+    await ctx.db.patch(counter._id, {
+        nextProjectNumber: projectNumber + 1,
+    })
+
+    return projectNumber
+}

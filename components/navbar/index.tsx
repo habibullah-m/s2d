@@ -10,6 +10,7 @@ import { CircleQuestionMark, Hash, LayoutTemplate, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useAppSelector } from '@/redux/store'
+import CreateProject from '@/components/buttons/project'
 
 type TabProps = {
     label: string
@@ -106,8 +107,8 @@ const Navbar = () => {
                     </AvatarFallback>
                 </Avatar>
 
-                {/* {hasCanvas && <Autosave />}
-                {!hasCanvas && !hasStyleGuide && <CreateProject />} */}
+                {/*{hasCanvas && <Autosave />}*/}
+                {!hasCanvas && !hasStyleGuide && <CreateProject />}
             </div>
         </div>
     )
