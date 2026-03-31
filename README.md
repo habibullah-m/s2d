@@ -11,7 +11,7 @@ This **S2D (Sketch to Design)** AI SaaS project featured in a hackathon.
 S2D (Sketch to Design) provides a collaborative canvas where designers can sketch ideas, build mood boards, and leverage AI to generate standardized style guides and full-blown UI designs based on their creative input.
 
 ### Key Features
-
+[README.md](README.md)
 * **Real-time Canvas:** A Figma-like editing experience with pen tools, shapes, text, and zooming capabilities.
 * **AI Style Guide Generator:** Automatically generates custom color palettes and typography sets by analyzing images in your mood board.
 * **Sketch-to-UI Conversion:** Draw wireframes within frames and use AI to transform those rough sketches into polished designs.

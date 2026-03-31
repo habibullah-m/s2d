@@ -1,7 +1,7 @@
-import React from 'react'
+import { Spinner } from '@/components/ui/spinner'
 
 const Loading = () => {
-    return <div>Loading Dashboard</div>
+    return <Spinner />
 }
 
 export default Loading

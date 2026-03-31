@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import './globals.css'
 import React from 'react'
@@ -10,15 +9,22 @@ import { ConvexClientProvider } from '@/components/convex/ConvexClientProvider.'
 import ReduxProvider from '@/redux/provider'
 import { ProfileQuery } from '@/components/convex/query.config'
 import { ConvexUserRaw, normalizeProfile } from '@/types/user'
+import { Oxanium, Merriweather, Fira_Code } from 'next/font/google'
+import { OfflineBanner } from '@/components/offline-banner'
 
-const geistSans = Geist({
-    variable: '--font-geist-sans',
+const fontSans = Oxanium({
     subsets: ['latin'],
+    variable: '--font-sans',
 })
 
-const geistMono = Geist_Mono({
-    variable: '--font-geist-mono',
+const fontSerif = Merriweather({
     subsets: ['latin'],
+    variable: '--font-serif',
+})
+
+const fontMono = Fira_Code({
+    subsets: ['latin'],
+    variable: '--font-mono',
 })
 
 export const metadata: Metadata = {
@@ -31,26 +37,36 @@ export default async function RootLayout({
 }: Readonly<{
     children: React.ReactNode
 }>) {
-    const rawProfile = await ProfileQuery()
-    const profile = normalizeProfile(
-        rawProfile._valueJSON as unknown as ConvexUserRaw | null
-    )
+    let profile = null
+    let errorMessage = ''
+
+    try {
+        const rawProfile = await ProfileQuery()
+        profile = normalizeProfile(
+            rawProfile?._valueJSON as unknown as ConvexUserRaw | null
+        )
+    } catch (error) {
+        errorMessage = `You are currently offline. Some features may be unavailable.`
+    }
 
     return (
         <ConvexAuthNextjsServerProvider>
             <html lang="en" suppressHydrationWarning>
                 <body
-                    className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+                    className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} antialiased`}
                 >
                     <ConvexClientProvider>
                         <ThemeProvider
                             attribute="class"
-                            defaultTheme="system"
+                            defaultTheme="dark"
                             enableSystem
                             disableTransitionOnChange
                         >
                             <TooltipProvider>
                                 <ReduxProvider preloadState={{ profile }}>
+                                    {errorMessage && (
+                                        <OfflineBanner message={errorMessage} />
+                                    )}
                                     {children}
                                 </ReduxProvider>
                             </TooltipProvider>
