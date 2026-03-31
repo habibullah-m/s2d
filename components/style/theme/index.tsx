@@ -35,11 +35,12 @@ export const ColorTheme = ({
         </div>
     )
 }
-
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const ThemeContent = ({ colorGuide }: { colorGuide: any[] }) => {
     return (
         <div className="flex flex-col gap-10">
             <div className="flex flex-col gap-10">
+                {/*eslint-disable-next-line @typescript-eslint/no-explicit-any*/}
                 {colorGuide.map((section: any, index: number) => (
                     <ColorTheme
                         key={index}
