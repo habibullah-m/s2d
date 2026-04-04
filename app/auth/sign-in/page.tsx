@@ -36,77 +36,77 @@ export default function SignInPage() {
                         </p>
                     </div>
 
-                    <div className="mt-6 space-y-6">
-                        <div className="space-y-2">
-                            <Label htmlFor="email" className="block text-sm">
-                                Username
-                            </Label>
-                            <Input
-                                type="email"
-                                id="email"
-                                {...register('email')}
-                                className={
-                                    errors.email ? 'border-destructive' : ''
-                                }
-                            />
-                            {errors.email && (
-                                <p className="text-xs text-destructive">
-                                    {errors.email.message}
-                                </p>
-                            )}
-                        </div>
+                    {/*<div className="mt-6 space-y-6">*/}
+                    {/*    <div className="space-y-2">*/}
+                    {/*        <Label htmlFor="email" className="block text-sm">*/}
+                    {/*            Username*/}
+                    {/*        </Label>*/}
+                    {/*        <Input*/}
+                    {/*            type="email"*/}
+                    {/*            id="email"*/}
+                    {/*            {...register('email')}*/}
+                    {/*            className={*/}
+                    {/*                errors.email ? 'border-destructive' : ''*/}
+                    {/*            }*/}
+                    {/*        />*/}
+                    {/*        {errors.email && (*/}
+                    {/*            <p className="text-xs text-destructive">*/}
+                    {/*                {errors.email.message}*/}
+                    {/*            </p>*/}
+                    {/*        )}*/}
+                    {/*    </div>*/}
 
-                        <div className="space-y-0.5">
-                            <div className="flex items-center justify-between">
-                                <Label htmlFor="pwd" className="text-sm">
-                                    Password
-                                </Label>
-                                <Button asChild variant="link" size="sm">
-                                    <Link
-                                        href="#"
-                                        className="link intent-info variant-ghost text-sm"
-                                    >
-                                        Forgot your Password ?
-                                    </Link>
-                                </Button>
-                            </div>
-                            <Input
-                                type="password"
-                                id="password"
-                                {...register('password')}
-                                className={
-                                    errors.password ? 'border-destructive' : ''
-                                }
-                            />
-                            {errors.password && (
-                                <p className="text-xs text-destructive">
-                                    {errors.password.message}
-                                </p>
-                            )}
-                        </div>
+                    {/*    <div className="space-y-0.5">*/}
+                    {/*        <div className="flex items-center justify-between">*/}
+                    {/*            <Label htmlFor="pwd" className="text-sm">*/}
+                    {/*                Password*/}
+                    {/*            </Label>*/}
+                    {/*            <Button asChild variant="link" size="sm">*/}
+                    {/*                <Link*/}
+                    {/*                    href="#"*/}
+                    {/*                    className="link intent-info variant-ghost text-sm"*/}
+                    {/*                >*/}
+                    {/*                    Forgot your Password ?*/}
+                    {/*                </Link>*/}
+                    {/*            </Button>*/}
+                    {/*        </div>*/}
+                    {/*        <Input*/}
+                    {/*            type="password"*/}
+                    {/*            id="password"*/}
+                    {/*            {...register('password')}*/}
+                    {/*            className={*/}
+                    {/*                errors.password ? 'border-destructive' : ''*/}
+                    {/*            }*/}
+                    {/*        />*/}
+                    {/*        {errors.password && (*/}
+                    {/*            <p className="text-xs text-destructive">*/}
+                    {/*                {errors.password.message}*/}
+                    {/*            </p>*/}
+                    {/*        )}*/}
+                    {/*    </div>*/}
 
-                        {errors.root && (
-                            <p className="text-xs text-destructive text-center">
-                                {errors.root.message}
-                            </p>
-                        )}
+                    {/*    {errors.root && (*/}
+                    {/*        <p className="text-xs text-destructive text-center">*/}
+                    {/*            {errors.root.message}*/}
+                    {/*        </p>*/}
+                    {/*    )}*/}
 
-                        <Button
-                            className="w-full"
-                            type="submit"
-                            disabled={isLoading}
-                        >
-                            {isLoading ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Signing In...
-                                </>
-                            ) : (
-                                'Sign In'
-                            )}
-                        </Button>
-                    </div>
-                    <hr className="my-4 border-dashed" />
+                    {/*    <Button*/}
+                    {/*        className="w-full"*/}
+                    {/*        type="submit"*/}
+                    {/*        disabled={isLoading}*/}
+                    {/*    >*/}
+                    {/*        {isLoading ? (*/}
+                    {/*            <>*/}
+                    {/*                <Loader2 className="mr-2 h-4 w-4 animate-spin" />*/}
+                    {/*                Signing In...*/}
+                    {/*            </>*/}
+                    {/*        ) : (*/}
+                    {/*            'Sign In'*/}
+                    {/*        )}*/}
+                    {/*    </Button>*/}
+                    {/*</div>*/}
+                    {/*<hr className="my-4 border-dashed" />*/}
                     <div className="mt-6">
                         <Google />
                     </div>

@@ -32,7 +32,7 @@ export default function HeroSection() {
                                             size="lg"
                                             className="pr-4.5"
                                         >
-                                            <Link href="#link">
+                                            <Link href="/auth/sign-in">
                                                 <span className="text-nowrap">
                                                     Get Started
                                                 </span>

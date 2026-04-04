@@ -32,7 +32,7 @@ const Page = async ({
     return (
         <div>
             <TabsContent value="colours" className="space-y-8">
-                {!guideImages.length ? (
+                {guideImages.length ? (
                     <div className="space-y-8">
                         <div className="text-center py-20">
                             <div className="w-16 h-16 mx-auto mb-4 rounded-lg bg-muted flex items-center justify-center">
