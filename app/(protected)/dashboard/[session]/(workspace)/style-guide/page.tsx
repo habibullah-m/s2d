@@ -9,6 +9,7 @@ import { MoodBoardImage } from '@/hooks/use-styles'
 import { Palette, Text } from 'lucide-react'
 import { ThemeContent } from '@/components/style/theme'
 import { mockStyleGuide } from '@/app/(protected)/dashboard/[session]/(workspace)/style-guide/mockData'
+import StyleGuideTypography from '@/components/style/typography'
 
 const Page = async ({
     searchParams,
@@ -32,7 +33,7 @@ const Page = async ({
     return (
         <div>
             <TabsContent value="colours" className="space-y-8">
-                {guideImages.length ? (
+                {!guideImages.length ? (
                     <div className="space-y-8">
                         <div className="text-center py-20">
                             <div className="w-16 h-16 mx-auto mb-4 rounded-lg bg-muted flex items-center justify-center">
@@ -67,6 +68,7 @@ const Page = async ({
                         </p>
                     </div>
                 </div>
+                <StyleGuideTypography />
             </TabsContent>
         </div>
     )
