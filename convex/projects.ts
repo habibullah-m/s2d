@@ -126,6 +126,11 @@ export const getProjectStyleGuide = query({
         }
 
         // Return parsed style guide data or null
-        return project.styleGuide ? JSON.parse(project.styleGuide) : null
+        try {
+            return project.styleGuide ? JSON.parse(project.styleGuide) : null
+        } catch (e) {
+            console.error('Failed to parse style guide JSON: ', e)
+            return null
+        }
     },
 })
