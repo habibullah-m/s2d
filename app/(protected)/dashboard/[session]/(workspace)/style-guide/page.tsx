@@ -10,6 +10,7 @@ import { Palette, Text } from 'lucide-react'
 import { ThemeContent } from '@/components/style/theme'
 import { mockStyleGuide } from '@/app/(protected)/dashboard/[session]/(workspace)/style-guide/mockData'
 import StyleGuideTypography from '@/components/style/typography'
+import MoodBoard from '@/components/style/mood-board'
 
 const Page = async ({
     searchParams,
@@ -33,7 +34,7 @@ const Page = async ({
     return (
         <div>
             <TabsContent value="colours" className="space-y-8">
-                {!guideImages.length ? (
+                {guideImages.length ? (
                     <div className="space-y-8">
                         <div className="text-center py-20">
                             <div className="w-16 h-16 mx-auto mb-4 rounded-lg bg-muted flex items-center justify-center">
@@ -50,25 +51,14 @@ const Page = async ({
                         </div>
                     </div>
                 ) : (
-                    <ThemeContent colorGuide={mockStyleGuide.colorSections} />
+                    <ThemeContent colorGuide={colorGuide} />
                 )}
             </TabsContent>
             <TabsContent value="typography" className="space-y-8">
-                <div className="space-y-8">
-                    <div className="text-center py-20">
-                        <div className="w-16 h-16 mx-auto mb-4 rounded-lg bg-muted flex items-center justify-center">
-                            <Text className="w-8 h-8 text-muted-foreground" />
-                        </div>
-                        <h3 className="text-lg font-medium text-foreground mb-2">
-                            No typography generated yet
-                        </h3>
-                        <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
-                            Upload images to your mood board and generate an
-                            AI-powered style guide with colors and typography.
-                        </p>
-                    </div>
-                </div>
-                <StyleGuideTypography />
+                <StyleGuideTypography typographyGuide={typographyGuide} />
+            </TabsContent>
+            <TabsContent value="moodboard" className="space-y-8">
+                <MoodBoard guideImages={guideImages} />
             </TabsContent>
         </div>
     )
