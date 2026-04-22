@@ -8,7 +8,7 @@ export default function Home() {
         <div className="">
             <HeroSection />
             <Features />
-            <pricing />
+            <Pricing />
             <FooterSection />
         </div>
     )
