@@ -95,23 +95,23 @@ export const HeroHeader = () => {
                                 </ul>
                             </div>
                             <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit">
+                                {/*<Button*/}
+                                {/*    asChild*/}
+                                {/*    variant="ghost"*/}
+                                {/*    size="sm"*/}
+                                {/*    className={cn(isScrolled && 'lg:hidden')}*/}
+                                {/*>*/}
+                                {/*    <Link href="/dashboard">*/}
+                                {/*        <span>Dashboard</span>*/}
+                                {/*    </Link>*/}
+                                {/*</Button>*/}
                                 <Button
                                     asChild
-                                    variant="ghost"
                                     size="sm"
                                     className={cn(isScrolled && 'lg:hidden')}
                                 >
-                                    <Link href="/auth/sign-in">
-                                        <span>Login</span>
-                                    </Link>
-                                </Button>
-                                <Button
-                                    asChild
-                                    size="sm"
-                                    className={cn(isScrolled && 'lg:hidden')}
-                                >
-                                    <Link href="/auth/sign-up">
-                                        <span>Sign Up</span>
+                                    <Link href="/dashboard">
+                                        <span>Dashboard</span>
                                     </Link>
                                 </Button>
                                 <Button
@@ -121,7 +121,7 @@ export const HeroHeader = () => {
                                         isScrolled ? 'lg:inline-flex' : 'hidden'
                                     )}
                                 >
-                                    <Link href="/auth/sign-in">
+                                    <Link href="/dashboard">
                                         <span>Get Started</span>
                                     </Link>
                                 </Button>
