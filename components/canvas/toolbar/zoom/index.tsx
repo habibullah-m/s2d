@@ -1,14 +1,24 @@
+'use client'
+
 import React from 'react'
 import { Button } from '@/components/ui/button'
-import { ZoomOut } from 'lucide-react'
+import { ZoomIn, ZoomOut } from 'lucide-react'
 import { useInfiniteCanvas } from '@/hooks/use-canvas'
+import { useDispatch } from 'react-redux'
+import { setScale } from '@/redux/slices/viewport'
 
 const ZoomBar = () => {
-    // const { viewport } = useInfiniteCanvas()
+    const dispatch = useDispatch()
+    const { viewport } = useInfiniteCanvas()
 
     const handleZoomOut = () => {
-        // const newScale = Math.max(viewport.scale / 1.2, viewport.minScale)
-        // dispatch(setScale({ scale: newScale }))
+        const newScale = Math.max(viewport.scale / 1.2, viewport.minScale)
+        dispatch(setScale({ scale: newScale }))
+    }
+
+    const handleZoomIn = () => {
+        const newScale = Math.min(viewport.scale * 1.2, viewport.maxScale)
+        dispatch(setScale({ scale: newScale }))
     }
     return (
         <div className="col-span-1 flex justify-end items-center">
@@ -21,6 +31,20 @@ const ZoomBar = () => {
                     title="Zoom Out"
                 >
                     <ZoomOut className="w-4 h-4 text-primary/50" />
+                </Button>
+                <div className="text-center">
+                    <span className="text-sm font-mono leading-none text-primary/50">
+                        {Math.round(viewport.scale * 100)}%
+                    </span>
+                </div>
+                <Button
+                    variant="ghost"
+                    size="lg"
+                    onClick={handleZoomIn}
+                    className="w-9 h-9 p-0 rounded-full cursor-pointer hover:bg-white/[0.12] border border-transparent hover:border-white/[0.16] transition-all"
+                    title="Zoom In"
+                >
+                    <ZoomIn className="w-4 h-4 text-primary/50" />
                 </Button>
             </div>
         </div>

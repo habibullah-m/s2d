@@ -1,18 +1,40 @@
 'use client'
 
 import { useDispatch } from 'react-redux'
-import { AppDispatch, useAppSelector } from '@/redux/store'
+import { AppDispatch, useAppDispatch, useAppSelector } from '@/redux/store'
 import {
+    handToolDisable,
+    handToolEnable,
+    panEnd,
     panMove,
+    panStart,
     Point,
     screenToWorld,
     wheelPan,
     wheelZoom,
 } from '@/redux/slices/viewport'
-import { Shape } from '@/redux/slices/shapes'
+import {
+    addArrow,
+    addEllipse,
+    addFrame,
+    addFreeDrawShape,
+    addLine,
+    addRect,
+    addText,
+    clearSelection,
+    FrameShape,
+    removeShape,
+    selectShape,
+    setTool,
+    Shape,
+    Tool,
+    updateShape,
+} from '@/redux/slices/shapes'
 import { useEffect, useRef, useState } from 'react'
 import Konva from 'konva'
 import Rect = Konva.Rect
+import { id } from 'zod/locales'
+import { downloadBlob, generateFrameSnapshot } from '@/lib/frame-snapshot'
 
 interface TouchPointer {
     id: number
@@ -49,13 +71,13 @@ export const useInfiniteCanvas = () => {
         return shape?.type === 'text'
     })
 
-    // useEffect(() => {
-    //     if (hasSelectedText && !isSidebarOpen) {
-    //         setIsSidebarOpen(true)
-    //     } else if (!hasSelectedText) {
-    //         setIsSidebarOpen(false)
-    //     }
-    // }, [hasSelectedText, isSidebarOpen])
+    useEffect(() => {
+        if (hasSelectedText && !isSidebarOpen) {
+            setIsSidebarOpen(true)
+        } else if (!hasSelectedText) {
+            setIsSidebarOpen(false)
+        }
+    }, [hasSelectedText, isSidebarOpen])
 
     const canvasRef = useRef<HTMLDivElement | null>(null)
     const touchMapRef = useRef<Map<number, TouchPointer>>(new Map())
@@ -64,7 +86,7 @@ export const useInfiniteCanvas = () => {
     const isSpacePressed = useRef(false)
     const isDrawingRef = useRef(false)
     const isMovingRef = useRef(false)
-    const movingStartRef = useRef<Point | null>(null)
+    const moveStartRef = useRef<Point | null>(null)
 
     const initialShapePositionsRef = useRef<
         Record<
@@ -250,7 +272,7 @@ export const useInfiniteCanvas = () => {
         }
     }
 
-    const onPointDown: React.PointerEventHandler<HTMLDivElement> = (e) => {
+    const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (e) => {
         const target = e.target as HTMLDivElement
         const isButton =
             target.tagName === 'BUTTON' ||
@@ -275,6 +297,652 @@ export const useInfiniteCanvas = () => {
             canvasRef.current?.setPointerCapture?.(e.pointerId)
             const isPanButton = e.button === 1 || e.button === 2
             const panByShift = isSpacePressed.current && e.button === 0
+
+            if (isPanButton || panByShift) {
+                const mode = isSpacePressed.current ? 'shiftPanning' : 'panning'
+                dispatch(panStart({ screen: local, mode }))
+                return
+            }
+
+            if (e.button === 0) {
+                if (currentTool === 'select') {
+                    const hitShape = getShapeAtPoint(world)
+                    if (hitShape) {
+                        const isAlreadySelected = selectedShapes[hitShape.id]
+                        if (!isAlreadySelected) {
+                            if (!e.shiftKey) dispatch(clearSelection())
+                            dispatch(selectShape(hitShape.id))
+                        }
+                        isMovingRef.current = true
+                        moveStartRef.current = world
+
+                        initialShapePositionsRef.current = {}
+                        Object.keys(selectedShapes).forEach((id) => {
+                            const shape = entityState.entities[id]
+                            if (shape) {
+                                if (
+                                    shape.type === 'frame' ||
+                                    shape.type === 'rect' ||
+                                    shape.type === 'ellipse' ||
+                                    shape.type === 'generatedui'
+                                ) {
+                                    initialShapePositionsRef.current[id] = {
+                                        x: shape.x,
+                                        y: shape.y,
+                                    }
+                                } else if (shape.type === 'freedraw') {
+                                    initialShapePositionsRef.current[id] = {
+                                        points: [...shape.points],
+                                    }
+                                } else if (
+                                    shape.type === 'arrow' ||
+                                    shape.type === 'line'
+                                ) {
+                                    initialShapePositionsRef.current[id] = {
+                                        startX: shape.startX,
+                                        startY: shape.startY,
+                                        endX: shape.endX,
+                                        endY: shape.endY,
+                                    }
+                                } else if (shape.type === 'text') {
+                                    initialShapePositionsRef.current[id] = {
+                                        x: shape.x,
+                                        y: shape.y,
+                                    }
+                                }
+                            }
+                        })
+                        if (
+                            hitShape.type === 'frame' ||
+                            hitShape.type === 'rect' ||
+                            hitShape.type === 'ellipse' ||
+                            hitShape.type === 'generatedui'
+                        ) {
+                            initialShapePositionsRef.current[hitShape.id] = {
+                                x: hitShape.x,
+                                y: hitShape.y,
+                            }
+                        } else if (hitShape.type === 'freedraw') {
+                            initialShapePositionsRef.current[hitShape.id] = {
+                                points: [...hitShape.points],
+                            }
+                        } else if (
+                            hitShape.type === 'arrow' ||
+                            hitShape.type === 'line'
+                        ) {
+                            initialShapePositionsRef.current[hitShape.id] = {
+                                startX: hitShape.startX,
+                                startY: hitShape.startY,
+                                endX: hitShape.endX,
+                                endY: hitShape.endY,
+                            }
+                        } else if (hitShape.type === 'text') {
+                            initialShapePositionsRef.current[hitShape.id] = {
+                                x: hitShape.x,
+                                y: hitShape.y,
+                            }
+                        }
+                    } else {
+                        if (!e.shiftKey) {
+                            dispatch(clearSelection())
+                            blurActiveTextInput()
+                        }
+                    }
+                } else if (currentTool === 'eraser') {
+                    isErasingRef.current = true
+                    erasedShapesRef.current.clear()
+                    const hitShape = getShapeAtPoint(world)
+
+                    if (hitShape) {
+                        dispatch(removeShape(hitShape.id))
+                        erasedShapesRef.current.add(hitShape.id)
+                    } else {
+                        blurActiveTextInput()
+                    }
+                } else if (currentTool === 'text') {
+                    dispatch(addText({ x: world.x, y: world.y }))
+                    dispatch(setTool('select'))
+                } else {
+                    isDrawingRef.current = true
+                    if (
+                        currentTool === 'frame' ||
+                        currentTool === 'rect' ||
+                        currentTool === 'ellipse' ||
+                        currentTool === 'arrow' ||
+                        currentTool === 'line'
+                    ) {
+                        console.log(
+                            'Starting to draw:',
+                            currentTool,
+                            'at: ',
+                            world
+                        )
+                        draftShapeRef.current = {
+                            type: currentTool,
+                            startWorld: world,
+                            currentWorld: world,
+                        }
+                        requestRender()
+                    } else if (currentTool === 'freedraw') {
+                        freeDrawPointRef.current = [world]
+                        lastFreeHandFrameRef.current = performance.now()
+                        freehandRafRef.current =
+                            window.requestAnimationFrame(freeHandTick)
+                        requestRender()
+                    }
+                }
+            }
         }
+    }
+    const onPointerMove: React.PointerEventHandler<HTMLDivElement> = (e) => {
+        const local = getLocalPointFromPtr(e.nativeEvent)
+        const world = screenToWorld(local, viewport.translate, viewport.scale)
+
+        if (viewport.mode === 'panning' || viewport.mode === 'shiftPanning') {
+            schedulePanMove(local)
+            return
+        }
+
+        if (isErasingRef.current && currentTool === 'eraser') {
+            const hitShape = getShapeAtPoint(world)
+            if (hitShape && !erasedShapesRef.current.has(hitShape.id)) {
+                dispatch(removeShape(hitShape.id))
+                erasedShapesRef.current.add(hitShape.id)
+            }
+        }
+        if (
+            isMovingRef.current &&
+            moveStartRef.current &&
+            currentTool === 'select'
+        ) {
+            const deltaX = world.x - moveStartRef.current.x
+            const deltaY = world.y - moveStartRef.current.y
+
+            Object.keys(initialShapePositionsRef.current).forEach((id) => {
+                const initialPos = initialShapePositionsRef.current[id]
+                const shape = entityState.entities[id]
+
+                if (shape && initialPos) {
+                    if (
+                        shape.type === 'frame' ||
+                        shape.type === 'rect' ||
+                        shape.type === 'ellipse' ||
+                        shape.type === 'text' ||
+                        shape.type === 'generatedui'
+                    ) {
+                        if (
+                            typeof initialPos.x === 'number' &&
+                            typeof initialPos.y === 'number'
+                        ) {
+                            dispatch(
+                                updateShape({
+                                    id,
+                                    patch: {
+                                        x: initialPos.x + deltaX,
+                                        y: initialPos.y + deltaY,
+                                    },
+                                })
+                            )
+                        }
+                    } else if (shape.type === 'freedraw') {
+                        const initialPoints = initialPos.points
+                        if (initialPoints) {
+                            const newPoints = initialPoints.map((point) => ({
+                                x: point.x + deltaX,
+                                y: point.y + deltaY,
+                            }))
+                            dispatch(
+                                updateShape({
+                                    id,
+                                    patch: {
+                                        points: newPoints,
+                                    },
+                                })
+                            )
+                        }
+                    } else if (
+                        shape.type === 'arrow' ||
+                        shape.type === 'line'
+                    ) {
+                        if (
+                            typeof initialPos.startX === 'number' &&
+                            typeof initialPos.startY === 'number' &&
+                            typeof initialPos.endX === 'number' &&
+                            typeof initialPos.endY === 'number'
+                        ) {
+                            dispatch(
+                                updateShape({
+                                    id,
+                                    patch: {
+                                        startX: initialPos.startX + deltaX,
+                                        startY: initialPos.startY + deltaY,
+                                        endX: initialPos.endX + deltaX,
+                                        endY: initialPos.endY + deltaY,
+                                    },
+                                })
+                            )
+                        }
+                    }
+                }
+            })
+        }
+
+        if (isDrawingRef.current) {
+            if (draftShapeRef.current) {
+                draftShapeRef.current.currentWorld = world
+                requestRender()
+            } else if (currentTool === 'freedraw') {
+                freeDrawPointRef.current.push(world)
+            }
+        }
+    }
+
+    const finalizeDrawingIfAny = (): void => {
+        if (!isDrawingRef.current) return
+        isDrawingRef.current = false
+
+        if (freehandRafRef.current) {
+            window.cancelAnimationFrame(freehandRafRef.current)
+            freehandRafRef.current = null
+        }
+
+        const draft = draftShapeRef.current
+        if (draft) {
+            const x = Math.min(draft.startWorld.x, draft.currentWorld.x)
+            const y = Math.min(draft.startWorld.y, draft.currentWorld.y)
+            const w = Math.abs(draft.currentWorld.x - draft.startWorld.x)
+            const h = Math.abs(draft.currentWorld.y - draft.startWorld.y)
+            if (w > 1 && h > 1) {
+                if (draft.type === 'frame') {
+                    console.log('Adding frame shape:', { x, y, w, h })
+                    dispatch(addFrame({ x, y, w, h }))
+                } else if (draft.type === 'rect') {
+                    dispatch(addRect({ x, y, w, h }))
+                } else if (draft.type === 'ellipse') {
+                    dispatch(addEllipse({ x, y, w, h }))
+                } else if (draft.type === 'arrow') {
+                    dispatch(
+                        addArrow({
+                            startX: draft.startWorld.x,
+                            startY: draft.startWorld.y,
+                            endX: draft.currentWorld.x,
+                            endY: draft.currentWorld.y,
+                        })
+                    )
+                } else if (draft.type === 'line') {
+                    dispatch(
+                        addLine({
+                            startX: draft.startWorld.x,
+                            startY: draft.startWorld.y,
+                            endX: draft.currentWorld.x,
+                            endY: draft.currentWorld.y,
+                        })
+                    )
+                }
+            }
+            draftShapeRef.current = null
+        } else if (currentTool === 'freedraw') {
+            const pts = freeDrawPointRef.current
+            if (pts.length > 1) dispatch(addFreeDrawShape({ points: pts }))
+            freeDrawPointRef.current = []
+        }
+        requestRender()
+    }
+
+    const onPointerUp: React.PointerEventHandler<HTMLDivElement> = (e) => {
+        canvasRef.current?.releasePointerCapture?.(e.pointerId)
+
+        if (viewport.mode === 'panning' || viewport.mode === 'shiftPanning') {
+            dispatch(panEnd())
+        }
+
+        if (isMovingRef.current) {
+            isMovingRef.current = false
+            moveStartRef.current = null
+            initialShapePositionsRef.current = {}
+        }
+
+        if (isErasingRef.current) {
+            isErasingRef.current = false
+            erasedShapesRef.current.clear()
+        }
+
+        finalizeDrawingIfAny()
+    }
+
+    const onPointerCancel: React.PointerEventHandler<HTMLDivElement> = (e) => {
+        onPointerUp(e)
+    }
+
+    const onKeyDown = (e: KeyboardEvent): void => {
+        if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) {
+            e.preventDefault()
+            isSpacePressed.current = true // Keep the same ref name for consistency
+            dispatch(handToolEnable())
+        }
+    }
+
+    const onKeyUp = (e: KeyboardEvent): void => {
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+            e.preventDefault()
+            isSpacePressed.current = false
+            dispatch(handToolDisable())
+        }
+    }
+
+    useEffect(() => {
+        document.addEventListener('keydown', onKeyDown)
+        document.addEventListener('keyup', onKeyUp)
+        return () => {
+            document.removeEventListener('keydown', onKeyDown)
+            document.removeEventListener('keyup', onKeyUp)
+            if (freehandRafRef.current)
+                window.cancelAnimationFrame(freehandRafRef.current)
+            if (panRafRef.current)
+                window.cancelAnimationFrame(panRafRef.current)
+        }
+    }, [])
+
+    useEffect(() => {
+        const handleResizeStart = (e: CustomEvent) => {
+            const { shapeId, corner, bounds } = e.detail
+            isResizingRef.current = true
+            resizeDataRef.current = {
+                shapeId,
+                corner,
+                initialBounds: bounds,
+                startPoint: {
+                    x: e.detail.clientX || 0,
+                    y: e.detail.clientY || 0,
+                },
+            }
+        }
+
+        const handleResizeMove = (e: CustomEvent) => {
+            if (!isResizingRef.current || !resizeDataRef.current) return
+            const { shapeId, corner, initialBounds, startPoint } =
+                resizeDataRef.current
+            const { clientX, clientY } = e.detail
+
+            const canvasEl = canvasRef.current
+            if (!canvasEl) return
+
+            const rect = canvasEl.getBoundingClientRect()
+            const localX = clientX - rect.left
+            const localY = clientY - rect.top
+
+            const world = screenToWorld(
+                { x: localX, y: localY },
+                viewport.translate,
+                viewport.scale
+            )
+            const shape = entityState.entities[shapeId]
+            if (!shape) return
+
+            const newBounds = { ...initialBounds }
+            switch (corner) {
+                case 'nw':
+                    newBounds.w = Math.max(
+                        10,
+                        initialBounds.w + (initialBounds.x - world.x)
+                    )
+                    newBounds.h = Math.max(
+                        10,
+                        initialBounds.h + (initialBounds.y - world.y)
+                    )
+                    newBounds.x = world.x
+                    newBounds.y = world.y
+                    break
+                case 'ne':
+                    newBounds.w = Math.max(10, world.x - initialBounds.x)
+                    newBounds.h = Math.max(
+                        10,
+                        initialBounds.h + (initialBounds.y - world.y)
+                    )
+                    newBounds.y = world.y
+                    break
+                case 'sw':
+                    newBounds.w = Math.max(
+                        10,
+                        initialBounds.w + (initialBounds.x - world.x)
+                    )
+                    newBounds.h = Math.max(10, world.y - initialBounds.y)
+                    newBounds.x = world.x
+                    break
+                case 'se':
+                    newBounds.w = Math.max(10, world.x - initialBounds.x)
+                    newBounds.h = Math.max(10, world.y - initialBounds.y)
+                    break
+            }
+
+            if (
+                shape.type === 'frame' ||
+                shape.type === 'rect' ||
+                shape.type === 'ellipse'
+            ) {
+                dispatch(
+                    updateShape({
+                        id: shapeId,
+                        patch: {
+                            x: newBounds.x,
+                            y: newBounds.y,
+                            w: newBounds.w,
+                            h: newBounds.h,
+                        },
+                    })
+                )
+            } else if (shape.type === 'freedraw') {
+                const xs = shape.points.map(
+                    (p: { x: number; y: number }) => p.x
+                )
+                const ys = shape.points.map(
+                    (p: { x: number; y: number }) => p.y
+                )
+                const actualMinX = Math.min(...xs)
+                const actualMaxX = Math.max(...xs)
+                const actualMinY = Math.min(...ys)
+                const actualMaxY = Math.max(...ys)
+                const actualWidth = actualMaxX - actualMinX
+                const actualHeight = actualMaxY - actualMinY
+
+                const newActualX = newBounds.x + 5 // Remove padding
+                const newActualY = newBounds.y + 5
+                const newActualWidth = Math.max(10, newBounds.w - 10) // Minimum size and remove padding
+                const newActualHeight = Math.max(10, newBounds.h - 10)
+
+                const scaleX =
+                    actualWidth > 0 ? newActualWidth / actualWidth : 1
+                const scaleY =
+                    actualHeight > 0 ? newActualHeight / actualHeight : 1
+
+                const scaledPoints = shape.points.map(
+                    (point: { x: number; y: number }) => ({
+                        x: newActualX + (point.x - actualMinX) * scaleX,
+                        y: newActualY + (point.y - actualMinY) * scaleY,
+                    })
+                )
+                dispatch(
+                    updateShape({
+                        id: shapeId,
+                        patch: {
+                            points: scaledPoints,
+                        },
+                    })
+                )
+            } else if (shape.type === 'line' || shape.type === 'arrow') {
+                const actualMinX = Math.min(shape.startX, shape.endX)
+                const actualMaxX = Math.max(shape.startX, shape.endX)
+                const actualMinY = Math.min(shape.startY, shape.endY)
+                const actualMaxY = Math.max(shape.startY, shape.endY)
+                const actualWidth = actualMaxX - actualMinX
+                const actualHeight = actualMaxY - actualMinY
+
+                const newActualX = newBounds.x + 5
+                const newActualY = newBounds.y + 5
+                const newActualWidth = Math.max(10, newBounds.w - 10)
+                const newActualHeight = Math.max(10, newBounds.h - 10)
+
+                let newStartX, newStartY, newEndX, newEndY
+                if (actualWidth === 0) {
+                    newStartX = newActualX + newActualWidth / 2
+                    newEndX = newActualX + newActualWidth / 2
+                    newStartY =
+                        shape.startY < shape.endY
+                            ? newActualY
+                            : newActualY + newActualHeight
+                    newEndY =
+                        shape.startY < shape.endY
+                            ? newActualY + newActualHeight
+                            : newActualY
+                } else if (actualHeight === 0) {
+                    newStartY = newActualY + newActualHeight / 2
+                    newEndY = newActualY + newActualHeight / 2
+                    newStartX =
+                        shape.startX < shape.endX
+                            ? newActualX
+                            : newActualX + newActualWidth
+                    newEndX =
+                        shape.startX < shape.endX
+                            ? newActualX + newActualWidth
+                            : newActualX
+                } else {
+                    const scaleX = newActualWidth / actualWidth
+                    const scaleY = newActualHeight / actualHeight
+
+                    newStartX =
+                        newActualX + (shape.startX - actualMinX) * scaleX
+                    newStartY =
+                        newActualY + (shape.startY - actualMinY) * scaleY
+                    newEndX = newActualX + (shape.endX - actualMinX) * scaleX
+                    newEndY = newActualY + (shape.endY - actualMinY) * scaleY
+                }
+
+                dispatch(
+                    updateShape({
+                        id: shapeId,
+                        patch: {
+                            startX: newStartX,
+                            startY: newStartY,
+                            endX: newEndX,
+                            endY: newEndY,
+                        },
+                    })
+                )
+            }
+        }
+
+        const handleResizeEnd = () => {
+            isResizingRef.current = false
+            resizeDataRef.current = null
+        }
+
+        window.addEventListener(
+            'shape-resize-start',
+            handleResizeStart as EventListener
+        )
+
+        window.addEventListener(
+            'shape-resize-move',
+            handleResizeMove as EventListener
+        )
+
+        window.addEventListener(
+            'shape-resize-end',
+            handleResizeEnd as EventListener
+        )
+
+        return () => {
+            window.removeEventListener(
+                'shape-resize-start',
+                handleResizeStart as EventListener
+            )
+
+            window.removeEventListener(
+                'shape-resize-move',
+                handleResizeMove as EventListener
+            )
+
+            window.removeEventListener(
+                'shape-resize-end',
+                handleResizeEnd as EventListener
+            )
+        }
+    }, [dispatch, entityState.entities, viewport.translate, viewport.scale])
+
+    const attachCanvasRef = (ref: HTMLDivElement | null): void => {
+        // Clean up any existing event listeners on the old canvas
+        if (canvasRef.current) {
+            canvasRef.current.removeEventListener('wheel', onWheel)
+        }
+
+        // Store the new canvas referencer
+        canvasRef.current = ref
+
+        // Add wheel event listener to the new canvas (for zoom/pan)
+        if (ref) {
+            ref.addEventListener('wheel', onWheel, { passive: false })
+        }
+    }
+
+    const selectTool = (tool: Tool): void => {
+        dispatch(setTool(tool))
+    }
+
+    const getDraftShape = (): DraftShape | null => draftShapeRef.current
+    const getFreeDrawPoints = (): ReadonlyArray<Point> =>
+        freeDrawPointRef.current
+
+    return {
+        viewport,
+        shapes: shapeList,
+        currentTool,
+        selectedShapes,
+
+        onPointerDown,
+        onPointerMove,
+        onPointerUp,
+        onPointerCancel,
+
+        attachCanvasRef,
+        selectTool,
+        getDraftShape,
+        getFreeDrawPoints,
+        isSidebarOpen,
+        hasSelectedText,
+        setIsSidebarOpen,
+    }
+}
+
+export const useFrame = (shape: FrameShape) => {
+    const dispatch = useAppDispatch()
+    const [isGenerating, setIsGenerating] = useState(false)
+
+    const allShapes = useAppSelector((state) =>
+        Object.values(state.shapes.shapes?.entities || {}).filter(
+            (shape): shape is Shape => shape !== undefined
+        )
+    )
+
+    const handleGenerateDesign = async () => {
+        try {
+            setIsGenerating(true)
+            const snapshot = await generateFrameSnapshot(shape, allShapes)
+            downloadBlob(snapshot, `frame-${shape.frameNumber}-snapshot.png`)
+
+            const formData = new FormData()
+            formData.append('image', snapshot, `frame-${shape.frameNumber}.png`)
+            formData.append('frameNumber', shape.frameNumber.toString())
+
+            const urlParams = new URLSearchParams(window.location.search)
+            const projectId = urlParams.get('project')
+            if (projectId) {
+                formData.append('projectId', projectId)
+            }
+        } catch (e) {}
+    }
+
+    return {
+        isGenerating,
+        handleGenerateDesign,
     }
 }

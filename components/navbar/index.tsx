@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useAppSelector } from '@/redux/store'
 import CreateProject from '@/components/buttons/project'
+import Autosave from '@/components/canvas/auto-save'
 
 type TabProps = {
     label: string
@@ -107,7 +108,7 @@ const Navbar = () => {
                     </AvatarFallback>
                 </Avatar>
 
-                {/*{hasCanvas && <Autosave />}*/}
+                {hasCanvas && <Autosave />}
                 {!hasCanvas && !hasStyleGuide && <CreateProject />}
             </div>
         </div>
